@@ -88,7 +88,7 @@ export const jobs: Job[] = [
   },
   {
     id: 'insider',
-    role: 'Frontend Developer',
+    role: 'Software Developer',
     company: 'Insider',
     url: 'https://insiderone.com/',
     start: 'Dec 2021',
