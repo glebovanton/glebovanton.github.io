@@ -1,91 +1,73 @@
 <script setup lang="ts">
-import { onMounted } from "vue";
-import { projectsData } from "@/data";
-
-async function fetchNotionData () {
-  const response = await fetch(
-      'https://api.notion.com/v1/databases/11c21758e89a801b9b15dbf3b33d7af8/query',
-      {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ntn_V89816372749w7jcy49PAx7WekZPxIwDlT3nXicySgrgmW`,
-          'Content-Type': 'application/json',
-          'Notion-Version': '2022-06-28',
-        },
-      }
-  );
-
-  if (!response.ok) {
-    console.error('Error fetching data:', response.statusText);
-
-    return;
-  }
-
-  const data = await response.json();
-  console.log(data);  // Проверка данных
-}
-
-onMounted(() => {
-  fetchNotionData();
-});
-
+import { caseStudies, casePath } from '../data/projects'
+import Icon from './Icon.vue'
+const featured = caseStudies.filter((study) => study.cover)
 </script>
-
 <template>
-    <section
-        id="projects"
-        class="scroll-mt-28 mb-28"
-    >
-        <h2 class="text-3xl font-medium capitalize mb-8 text-center">
-            My projects
-        </h2>
-        <div>
-            <div
-                v-for="(project, index) in projectsData"
-                :key="`project-${index}`"
-                class="group mb-3 sm:mb-8 last:mb-0"
-            >
-                <a
-                    class="bg-gray-100 block max-w-[42rem] border border-black/5 rounded-lg overflow-hidden sm:pr-8
-                    relative sm:h-[40rem] hover:bg-gray-200 transition sm:group-even:pl-8 dark:text-white
-                    dark:bg-white/10 dark:hover:bg-white/20"
-                    target="_blank"
-                    :href="project.url"
-                >
-                    <div
-                        class="pt-4 pb-7 px-5 sm:pl-10 sm:pr-2 sm:pt-10 sm:max-w-[50%] flex flex-col h-full
-                    sm:group-even:ml-[18rem]"
-                    >
-                        <h3 class="text-2xl font-semibold">{{ project.name }}</h3>
-                        <p class="mt-2 leading-relaxed text-gray-700 dark:text-white/70">
-                            {{ project.description }}
-                        </p>
-                        <ul class="flex flex-wrap mt-4 gap-2 sm:mt-auto">
-                            <li
-                                v-for="(skill, skillIndex) in project.skills"
-                                :key="`project-${skillIndex}`"
-                                class="bg-black/[0.7] px-3 py-1 text-[0.7rem] uppercase tracking-wider text-white
-                                rounded-full dark:text-white/70"
-                            >
-                                {{ skill }}
-                            </li>
-                        </ul>
-                    </div>
-                    <img
-                        alt="Project I worked on"
-                        class="sm:absolute sm:block top-8 -right-40 w-[28.25rem] rounded-t-lg shadow-2xl transition
-                        group-hover:scale-[1.04] group-hover:-translate-x-3 group-hover:translate-y-3
-                        group-hover:-rotate-2 group-even:group-hover:translate-x-3 group-even:group-hover:translate-y-3
-                        group-even:group-hover:rotate-2 group-even:right-[initial] group-even:-left-40"
-                        height="850"
-                        style="color: transparent"
-                        width="715"
-                        :src="project.image"
-                    >
-                </a>
-            </div>
+  <section id="projects" class="section">
+    <div class="heading">
+      <h2>Selected projects</h2>
+      <a class="link" href="/projects/">All projects <Icon name="arrow" /></a>
+    </div>
+    <div class="projects">
+      <article v-for="study in featured" :key="study.slug">
+        <div :class="['cover', study.cover]" aria-hidden="true">
+          <svg
+            v-if="study.cover === 'review'"
+            viewBox="0 0 360 220"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="diagram"
+          >
+            <g stroke="#c1b6ff" stroke-width="3">
+              <path d="M66 54v112M66 110h16c26 0 18-51 49-51h30" />
+              <circle cx="66" cy="51" r="9" fill="#453598" />
+              <circle cx="66" cy="110" r="9" fill="#453598" />
+              <circle cx="66" cy="169" r="9" fill="#453598" />
+            </g>
+            <rect x="131" y="46" width="168" height="126" rx="12" fill="#fff" />
+            <g stroke-width="6">
+              <path stroke="#d4d2e8" d="M154 69h51m11 0h18m11 0h26M154 147h57" />
+              <path stroke="#cf5576" d="M179 95h51" />
+              <path stroke="#008a6b" d="M179 121h82" />
+            </g>
+            <g stroke-width="3">
+              <path stroke="#cf5576" d="M150 95h10" />
+              <path stroke="#008a6b" d="M150 121h10m-5-5v10" />
+            </g>
+            <circle cx="282" cy="164" r="23" fill="#94f0cf" stroke="#352677" stroke-width="5" />
+            <path d="m272 165 7 6 13-15" stroke="#143e38" stroke-width="3.5" />
+          </svg>
+          <img
+            v-else-if="study.cover === 'insider'"
+            src="/images/insider.avif"
+            srcset="/images/insider-560.avif 560w, /images/insider.avif 720w"
+            sizes="(max-width:44rem) 78vw, (max-width:59rem) 38vw, 320px"
+            alt=""
+            width="720"
+            height="420"
+            loading="lazy"
+            decoding="async"
+          />
+          <img
+            v-else
+            src="/images/gaming.avif"
+            width="420"
+            height="420"
+            loading="lazy"
+            alt=""
+            decoding="async"
+          />
         </div>
-    </section>
+        <h3>
+          <a :href="casePath(study)">{{ study.name }} <Icon name="arrow" /></a>
+        </h3>
+        <p>{{ study.description }}</p>
+        <ul class="stack">
+          <li v-for="tech in study.stack" :key="tech">{{ tech }}</li>
+        </ul>
+      </article>
+    </div>
+  </section>
 </template>
-
-<style scoped></style>

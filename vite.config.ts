@@ -1,30 +1,35 @@
-import { fileURLToPath, URL } from 'node:url'
-
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import vueJsx from '@vitejs/plugin-vue-jsx'
-import VueDevTools from 'vite-plugin-vue-devtools'
+import { downloads } from './src/data/profile.ts'
 
-// https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
+  build: { copyPublicDir: !isSsrBuild, modulePreload: false },
   plugins: [
     vue(),
-    vueJsx(),
-    VueDevTools(),
+    {
+      name: 'portfolio-dev',
+      apply: 'serve',
+      async transformIndexHtml(html, context) {
+        if (!context.server) return html
+        const { render, routes } = await context.server.ssrLoadModule('/src/render.ts')
+        const path = (context.originalUrl ?? '/').split('?')[0].replace(/index\.html$/, '')
+        const route = path.endsWith('/') ? path : path + '/'
+        return routes.includes(route) ? render(html, route) : html
+      },
+      configureServer(server) {
+        server.middlewares.use(async (req, res, next) => {
+          const path = req.url?.split('?')[0]
+          if (path !== downloads.pdf && path !== downloads.text) return next()
+          try {
+            const { pdfCV, textCV } = await server.ssrLoadModule('/src/cv.ts')
+            const pdf = path === downloads.pdf
+            res.setHeader('Content-Type', pdf ? 'application/pdf' : 'text/plain; charset=utf-8')
+            res.end(pdf ? await pdfCV() : textCV())
+          } catch (error) {
+            next(error)
+          }
+        })
+      },
+    },
   ],
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url))
-    }
-  },
-  css: {
-    preprocessorOptions: {
-      scss: {
-        api: 'modern-compiler' // or "modern"
-      }
-    }
-  },
-  base: process.env.NODE_ENV === 'production' ?
-      '' :
-      '/'
-})
+}))
