@@ -14,7 +14,7 @@ const study = caseStudies.find((item) => casePath(item) === route)
   <a class="skip" href="#content">Skip to content</a>
   <header class="bar wrap">
     <a href="/#home" class="brand">
-      <img src="/favicon.svg" width="36" height="36" alt="" />{{ profile.name }}
+      <img src="/favicon.ico" width="36" height="36" alt="" />{{ profile.name }}
     </a>
     <nav aria-label="Main">
       <a href="/projects/" :aria-current="route === '/projects/' ? 'page' : undefined">Projects</a>
